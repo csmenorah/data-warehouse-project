@@ -74,17 +74,19 @@ To develop a modern data warehouse using SQL Server to consolidate sales data, e
     - _key : A suffix indicating that this column is a surrogate key.
     - Example : dwh_load_date which implies to System-generated column use to store date when record is loaded.
 
-#### Technical Columns
+#### Technical Columns (Meta Data Columns)
  - All technical columns starts with the prefix dwh_, followed by a descriptive nown indicating the columns purpose.
  - **dwh_`<column_name>`**
     - dwh : Prefix exclusively for system generated metadata. 
     - `<column_name>` : Descriptive name indicatibng the column's purpose.
-    - Example : dwh_load_date which implies System-generated column used to store the date when the recode is loaded.
+    - Example : dwh_load_date which is a system-generated columns used to store dates when records are created 
 
 #### Stored Procedure
  - All stored procedures use to name data follows the nming patter : load_`<layer>`.
     - `<layer>` : Represents the layer being loaded, such as bronse, silver or gold. 
-    - Example 
+    - Example : 
+        - load_bronze : It is a Stored procedure for loadig data into the Bronze layer.
+        - load_silver : It is the stored procedure for loading data into the Silver layer. 
 
 ## 🏗️ Data Architecture
 
