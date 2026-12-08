@@ -72,7 +72,7 @@ To develop a modern data warehouse using SQL Server to consolidate sales data, e
  - `<table_name>`_key 
     - `<table_name>` : Refers to the table or entity the key belongs to.
     - _key : A suffix indicating that this column is a surrogate key.
-    - Example : dwh_load_date which implies to System-generated column use to store date when record is loaded.
+    - Example : `customer_key`, a system-generated surrogate key that uniquely identifies a customer dimension record.
 
 #### Technical Columns (Meta Data Columns)
  - All technical columns starts with the prefix dwh_, followed by a descriptive nown indicating the columns purpose.
