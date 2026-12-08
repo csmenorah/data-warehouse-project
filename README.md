@@ -79,7 +79,7 @@ To develop a modern data warehouse using SQL Server to consolidate sales data, e
  - **dwh_`<column_name>`**
     - dwh : Prefix exclusively for system generated metadata. 
     - `<column_name>` : Descriptive name indicatibng the column's purpose.
-    - Example : dwh_load_date which is a system-generated columns used to store dates when records are created 
+    - Example : dwh_load_date which is a system-generated column used to store the date when a record is loaded.
 
 #### Stored Procedure
  - All stored procedures use to name data follows the nming patter : load_`<layer>`.
@@ -110,9 +110,9 @@ The diagram below outlines the definition, objectives, object types, load method
     - PostgreSQL  Docker Image "postgres:latest"
     - MySQL Docker Image "mysql:latest"
 2. Notion for Project Management
-    - (https://app.notion.com/p/Data-Warehouse-Project_1-4308bb1f95ac8066b752d4e6f7f9fb6e?source=copy_link)
+    - https://app.notion.com/p/Data-Warehouse-Project_1-4308bb1f95ac8066b752d4e6f7f9fb6e?source=copy_link
 3. Draw.io for Project Architure Design
-    - (https://viewer.diagrams.net/?lightbox=1&viewer-ui=modern&highlight=0000ff&nav=1&dark=auto#G1Co7yDtb7-rpVvX2ywBAemdYvWGdicKGU)
+    - https://viewer.diagrams.net/?lightbox=1&viewer-ui=modern&highlight=0000ff&nav=1&dark=auto#G1Co7yDtb7-rpVvX2ywBAemdYvWGdicKGU
 4. GitHub for Code Repository
 5. VS Code / MS SQLSERVER/ PGAmin/ MySQL Workbench for SQL Script Writing and Database Management.
 
