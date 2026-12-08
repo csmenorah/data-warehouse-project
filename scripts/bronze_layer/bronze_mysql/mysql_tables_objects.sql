@@ -1,3 +1,4 @@
+-- Active: 1795171173889@@127.0.0.1@3306@DataWarehouse
 -- Create and select the MySQL database used as the bronze namespace.
 CREATE DATABASE IF NOT EXISTS DataWarehouse;
 USE DataWarehouse;
