@@ -3,9 +3,9 @@
 -- Each TRUNCATE clears the target table before importing the corresponding CSV.
 USE DataWarehouse;
 
-TRUNCATE TABLE crm_cust_info;
+TRUNCATE TABLE bronze_crm_cust_info;
 LOAD DATA INFILE '/var/lib/mysql-files/datasets/source_crm/cust_info.csv'
-INTO TABLE crm_cust_info
+INTO TABLE bronze_crm_cust_info
 FIELDS TERMINATED BY ','
 OPTIONALLY ENCLOSED BY '"'
 LINES TERMINATED BY '\r\n'
@@ -19,9 +19,9 @@ SET cst_id = NULLIF(@cst_id, ''),
     cst_gndr = NULLIF(@cst_gndr, ''),
     cst_create_date = NULLIF(@cst_create_date, '');
 
-TRUNCATE TABLE crm_prd_info;
+TRUNCATE TABLE bronze_crm_prd_info;
 LOAD DATA INFILE '/var/lib/mysql-files/datasets/source_crm/prd_info.csv'
-INTO TABLE crm_prd_info
+INTO TABLE bronze_crm_prd_info
 FIELDS TERMINATED BY ','
 OPTIONALLY ENCLOSED BY '"'
 LINES TERMINATED BY '\r\n'
@@ -35,9 +35,9 @@ SET prd_id = NULLIF(@prd_id, ''),
     prd_start_dt = NULLIF(@prd_start_dt, ''),
     prd_end_dt = NULLIF(@prd_end_dt, '');
 
-TRUNCATE TABLE crm_sales_details;
+TRUNCATE TABLE bronze_crm_sales_details;
 LOAD DATA INFILE '/var/lib/mysql-files/datasets/source_crm/sales_details.csv'
-INTO TABLE crm_sales_details
+INTO TABLE bronze_crm_sales_details
 FIELDS TERMINATED BY ','
 OPTIONALLY ENCLOSED BY '"'
 LINES TERMINATED BY '\r\n'
@@ -53,9 +53,9 @@ SET sls_ord_num = NULLIF(@sls_ord_num, ''),
     sls_quantity = NULLIF(@sls_quantity, ''),
     sls_price = NULLIF(@sls_price, '');
 
-TRUNCATE TABLE erp_cust_az12;
+TRUNCATE TABLE bronze_erp_cust_az12;
 LOAD DATA INFILE '/var/lib/mysql-files/datasets/source_erp/CUST_AZ12.csv'
-INTO TABLE erp_cust_az12
+INTO TABLE bronze_erp_cust_az12
 FIELDS TERMINATED BY ','
 OPTIONALLY ENCLOSED BY '"'
 LINES TERMINATED BY '\r\n'
@@ -65,9 +65,9 @@ SET cid = NULLIF(@cid, ''),
     bdate = NULLIF(@bdate, ''),
     gen = NULLIF(@gen, '');
 
-TRUNCATE TABLE erp_loc_a101;
+TRUNCATE TABLE bronze_erp_loc_a101;
 LOAD DATA INFILE '/var/lib/mysql-files/datasets/source_erp/LOC_A101.csv'
-INTO TABLE erp_loc_a101
+INTO TABLE bronze_erp_loc_a101
 FIELDS TERMINATED BY ','
 OPTIONALLY ENCLOSED BY '"'
 LINES TERMINATED BY '\r\n'
@@ -76,9 +76,9 @@ IGNORE 1 LINES
 SET cid = NULLIF(@cid, ''),
     cntry = NULLIF(@cntry, '');
 
-TRUNCATE TABLE erp_px_cat_g1v2;
+TRUNCATE TABLE bronze_erp_px_cat_g1v2;
 LOAD DATA INFILE '/var/lib/mysql-files/datasets/source_erp/PX_CAT_G1V2.csv'
-INTO TABLE erp_px_cat_g1v2
+INTO TABLE bronze_erp_px_cat_g1v2
 FIELDS TERMINATED BY ','
 OPTIONALLY ENCLOSED BY '"'
 LINES TERMINATED BY '\r\n'
