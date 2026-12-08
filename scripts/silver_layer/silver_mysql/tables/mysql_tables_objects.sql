@@ -1,5 +1,5 @@
 -- Active: 1795171173889@@127.0.0.1@3306@DataWarehouse
--- Create and select the MySQL database used as the bronze namespace.
+-- Create and select the MySQL database used as the silver namespace.
 CREATE DATABASE IF NOT EXISTS DataWarehouse;
 USE DataWarehouse;
 
@@ -17,7 +17,7 @@ CREATE TABLE crm_cust_info (
 
 -- Recreate the CRM product table with columns matching the source CSV.
 DROP TABLE IF EXISTS crm_prd_info;
-CREATE TABLE crm_prd_info (
+CREATE TABLE silver_crm_prd_info (
     prd_id INT,
     prd_key VARCHAR(50),
     prd_nm VARCHAR(50),
@@ -29,7 +29,7 @@ CREATE TABLE crm_prd_info (
 
 -- Recreate the CRM sales table with columns matching the source CSV.
 DROP TABLE IF EXISTS crm_sales_details;
-CREATE TABLE crm_sales_details (
+CREATE TABLE silver_crm_sales_details (
     sls_ord_num VARCHAR(50),
     sls_prd_key VARCHAR(50),
     sls_cust_id INT,
@@ -43,7 +43,7 @@ CREATE TABLE crm_sales_details (
 
 -- Recreate the ERP customer table with columns matching the source CSV.
 DROP TABLE IF EXISTS erp_cust_az12;
-CREATE TABLE erp_cust_az12 (
+CREATE TABLE silver_erp_cust_az12 (
     cid VARCHAR(50),
     bdate DATE,
     gen VARCHAR(50)
@@ -51,14 +51,14 @@ CREATE TABLE erp_cust_az12 (
 
 -- Recreate the ERP location table with columns matching the source CSV.
 DROP TABLE IF EXISTS erp_loc_a101;
-CREATE TABLE erp_loc_a101 (
+CREATE TABLE silver_erp_loc_a101 (
     cid VARCHAR(50),
     cntry VARCHAR(50)
 );
 
 -- Recreate the ERP product category table with columns matching the source CSV.
 DROP TABLE IF EXISTS erp_px_cat_g1v2;
-CREATE TABLE erp_px_cat_g1v2 (
+CREATE TABLE silver_erp_px_cat_g1v2 (
     id VARCHAR(50),
     cat VARCHAR(50),
     subcat VARCHAR(50),
