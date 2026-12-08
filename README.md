@@ -36,23 +36,23 @@ To develop a modern data warehouse using SQL Server to consolidate sales data, e
 
 #### Bronze Rules
  - All table names starts with the source system name. Tables names matches their original names without renaming.
- - <sourcesystem>_<entity>
-    - <sourcesystem> : Name of source system (eg crm, erp).
-    - <entity> : it is the Exact table name from the source system.
+ - `<sourcesystem>_<entity>`
+    - `<sourcesystem>` : Name of source system (eg crm, erp).
+    - `<entity>` : it is the Exact table name from the source system.
     - Example: crm_customer_info which is Customer information from the CRM system.
 
 #### Silver Rules
  - All table names starts with the source system name. Tables names matches their original names without renaming.
- - <sourcesystem>_<entity>
-    - <sourcesystem> : Name of source system (eg crm, erp).
-    - <entity> : it is the Exact table name from the source system.
+ - `<sourcesystem>_<entity>`
+    - `<sourcesystem>` : Name of source system (eg crm, erp).
+    - `<entity>` : it is the Exact table name from the source system.
     - Example: crm_customer_info which is Customer information from the CRM system.
 
 #### Gold Rules 
  - All names uses meaningful, business-aligned names for tables, starting with the category prefix.
- - <category>_<entity>
-    - <category> : Describes the role of the table, such as dim (dimension) or fact (fact table).
-    - <entity>: Descriptive name of the table, aligned with the business domain (eg customers, products, sales).
+ - `<category>_<entity>`
+    - `<category>` : Describes the role of the table, such as dim (dimension) or fact (fact table).
+    - `<entity>`: Descriptive name of the table, aligned with the business domain (eg customers, products, sales).
     - Examples: 
         - dim_customer which implies for customer data.
         - fact_sales which implies Fact table containing sales transactions.
@@ -69,21 +69,21 @@ To develop a modern data warehouse using SQL Server to consolidate sales data, e
 
 #### Surrogate Keys
  - All primary keys in dimension tables is named with a suffix _key.
- - <table_name>_key 
-    - <table_name> : Refers to the table or entity the key belongs to.
+ - `<table_name>`_key 
+    - `<table_name>` : Refers to the table or entity the key belongs to.
     - _key : A suffix indicating that this column is a surrogate key.
     - Example : dwh_load_date which implies to System-generated column use to store date when record is loaded.
 
 #### Technical Columns
  - All technical columns starts with the prefix dwh_, followed by a descriptive nown indicating the columns purpose.
- - **dwh_<column_name>**
+ - **dwh_`<column_name>`**
     - dwh : Prefix exclusively for system generated metadata. 
-    - <column_name> : Descriptive name indicatibng the column's purpose.
+    - `<column_name>` : Descriptive name indicatibng the column's purpose.
     - Example : dwh_load_date which implies System-generated column used to store the date when the recode is loaded.
-    
+
 #### Stored Procedure
- - All stored procedures use to name data follows the nming patter : load_<layer>.
-    - <layer> : Represents the layer being loaded, such as bronse, silver or gold. 
+ - All stored procedures use to name data follows the nming patter : load_`<layer>`.
+    - `<layer>` : Represents the layer being loaded, such as bronse, silver or gold. 
     - Example 
 
 ## 🏗️ Data Architecture
