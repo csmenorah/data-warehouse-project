@@ -1,11 +1,10 @@
 -- SQLBook: Code
 -- Active: 1795190279310@@127.0.0.1@5432@datawarehouse
 -- Active: 1795163957081@@127.0.0.1@1433@DataWarehouse
+use DataWarehouse;
 IF OBJECT_ID('bronze.crm_cust_info', 'U') IS NOT NULL
 DROP TABLE bronze.crm_cust_info;
 
---Postgress Script
-DROP TABLE IF EXISTS bronze.crm_cust_info;
 
 CREATE TABLE bronze.crm_cust_info (
   cst_id INT,

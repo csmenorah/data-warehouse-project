@@ -1,6 +1,7 @@
 -- Active: 1795184393029@@127.0.0.1@5432@datawarehouse@bronze
 -- PostgreSQL Bronze table definitions
 -- Recreate only the bronze tables owned by this project before loading source data.
+use datawarehouse; 
 
 DROP TABLE IF EXISTS bronze.crm_cust_info;
 CREATE TABLE bronze.crm_cust_info (

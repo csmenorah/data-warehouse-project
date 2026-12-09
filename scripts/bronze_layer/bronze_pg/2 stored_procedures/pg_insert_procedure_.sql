@@ -1,5 +1,6 @@
 -- PostgreSQL
 -- Create a composite type for each table and CSV file pair passed to the loader.
+
 DO $$
 BEGIN
     IF to_regtype('bronze.load_file_pair') IS NULL THEN

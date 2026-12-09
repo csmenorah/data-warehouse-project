@@ -1,5 +1,6 @@
 -- SQL Server
 -- Create a table-valued parameter type for passing table/file pairs to the loader.
+use DataWarehouse;
 IF TYPE_ID(N'bronze.load_file_list') IS NULL
 BEGIN
     EXEC(N'CREATE TYPE bronze.load_file_list AS TABLE
