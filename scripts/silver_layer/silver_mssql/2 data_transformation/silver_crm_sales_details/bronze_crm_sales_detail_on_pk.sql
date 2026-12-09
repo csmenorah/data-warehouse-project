@@ -1,40 +1,4 @@
 USE DataWarehouse
-SELECT
-    [sls_ord_num]
-    ,[sls_prd_key]
-    ,[sls_cust_id]
-    ,CASE
-        WHEN LEN(sls_order_dt) != 8 THEN NULL
-        WHEN ISNUMERIC(sls_order_dt) = 0 THEN NULL
-        WHEN TRY_CAST(CAST(sls_order_dt AS VARCHAR(8)) AS DATE) IS NULL THEN NULL
-        WHEN CAST(CAST(sls_order_dt AS VARCHAR(8)) AS INT) > 
-            CAST(REPLACE(CAST(Cast(GETDATE() AS DATE) AS VARCHAR),'-','') AS INT) THEN NULL
-        ELSE CAST(CAST(sls_order_dt AS VARCHAR) AS DATE)
-    END AS sls_order_dt
-    ,CASE
-        WHEN LEN(sls_ship_dt) != 8 THEN NULL
-        WHEN ISNUMERIC(sls_ship_dt) = 0 THEN NULL
-        WHEN TRY_CAST(CAST(sls_ship_dt AS VARCHAR(8)) AS DATE) IS NULL THEN NULL
-        WHEN CAST(CAST(sls_ship_dt AS VARCHAR(8)) AS INT) > 
-            CAST(REPLACE(CAST(Cast(GETDATE() AS DATE) AS VARCHAR),'-','') AS INT) THEN NULL
-        ELSE CAST(CAST(sls_ship_dt AS VARCHAR) AS DATE)
-    END AS sls_ship_dt
-    ,CASE
-        WHEN LEN(sls_due_dt) != 8 THEN NULL
-        WHEN ISNUMERIC(sls_due_dt) = 0 THEN NULL
-        WHEN TRY_CAST(CAST(sls_due_dt AS VARCHAR(8)) AS DATE) IS NULL THEN NULL
-        WHEN CAST(CAST(sls_due_dt AS VARCHAR(8)) AS INT) > 
-            CAST(REPLACE(CAST(Cast(GETDATE() AS DATE) AS VARCHAR),'-','') AS INT) THEN NULL
-        ELSE CAST(CAST(sls_due_dt AS VARCHAR) AS DATE)
-    END AS sls_due_dt
-    ,[sls_sales]
-    ,[sls_quantity]
-    ,[sls_price]
-FROM [DataWarehouse].[bronze].[crm_sales_details]
-ORDER BY sls_order_dt
-
-
-
 
 SELECT 
     [sls_ord_num]
