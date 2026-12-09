@@ -3,5 +3,7 @@
         "pile.sql/pile.sql.sqlproj",
         "bronze_layer/DatabaseProjectDataWarehouse/DatabaseProjectDataWarehouse.sqlproj",
         "Data_Warehouse_Project/Data_Warehouse_Project.sqlproj"
-    ]
+    ],
+    "editor.wordWrap": "wordWrapColumn",
+    "editor.wordWrapColumn": 115
 }

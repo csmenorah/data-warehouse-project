@@ -111,6 +111,9 @@ where
     AND CAST(CAST(sls_order_dt AS VARCHAR(8)) AS INT) > 
         CAST(REPLACE(CAST(Cast(GETDATE() AS DATE) AS VARCHAR),'-','') AS INT)
 
+
+-- Checking to see if order date is greater than ship date or order date is greater than due date or ship date 
+-- is greater than due date.
 SELECT * 
 FROM (SELECT
     [sls_ord_num]
@@ -145,6 +148,50 @@ FROM (SELECT
     ,[sls_price]
 FROM [DataWarehouse].[bronze].[crm_sales_details]) t
 WHERE sls_order_dt > sls_ship_dt Or sls_order_dt > sls_due_dt or sls_ship_dt > sls_due_dt 
+
+-- Checking Data Consistency between Sales, Quantity and Price
+-- Business Rule => Sales = Price * Quantity
+--  Sales Must not be zero or negative or nulls
+
+-- 
+-- This query checks data consistency between Sales, Quantity, and Price columns.
+-- Business Rules enforced:
+--   1. Sales should equal Price * Quantity.
+--   2. Sales must not be zero, negative, or null.
+--   3. If Sales is invalid, derive it as Price * Quantity.
+--   4. If Price is invalid, derive it as Sales / Quantity.
+--   5. If Quantity is invalid, derive it as Sales / Price.
+--   6. All derived values use absolute values to ensure non-negativity.
+-- The derived columns show the corrected values based on these rules.
+--
+SELECT DISTINCT
+    sls_sales
+    ,sls_quantity
+    ,sls_price
+    ,CASE 
+        WHEN sls_sales IS NULL OR sls_sales <= 0 
+            OR ABS(ABS(sls_sales) - (ABS(sls_price) * ABS(sls_quantity))) > 0 
+            THEN ABS(sls_price) * ABS(sls_quantity)
+        ELSE ABS(sls_sales)
+    END AS sls_sales_derived
+    ,CASE
+        WHEN sls_quantity IS NULL OR sls_quantity <= 0 
+            OR ABS(ABS(sls_quantity) - (ABS(sls_sales) / NULLIF(ABS(sls_price), 0))) > 0
+            THEN ABS(sls_sales) / NULLIF(ABS(sls_price), 0)
+        ELSE ABS(sls_quantity)
+    END AS sls_quantity_derived
+    ,CASE   
+        WHEN sls_price IS NULL OR sls_price <= 0 
+            OR ABS(ABS(sls_price) - (ABS(sls_sales) / NULLIF(ABS(sls_quantity), 0))) > 0 
+            THEN ABS(sls_sales) / NULLIF(ABS(sls_quantity), 0)
+        ELSE ABS(sls_price)
+    END AS sls_price_derived
+    
+FROM [DataWarehouse].[bronze].[crm_sales_details]
+WHERE sls_sales != sls_price * sls_quantity OR sls_sales <= 0 OR sls_sales IS NULL
+    OR sls_price <= 0 OR sls_price IS NULL
+    OR sls_quantity <= 0 OR sls_quantity IS NULL
+ORDER BY sls_sales, sls_quantity, sls_price
 
 
 
