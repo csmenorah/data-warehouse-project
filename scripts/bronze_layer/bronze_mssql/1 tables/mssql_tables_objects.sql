@@ -25,8 +25,8 @@ CREATE TABLE bronze.crm_prd_info (
   prd_nm VARCHAR(50),
   prd_cost INT,
   prd_line VARCHAR(50),
-  prd_start_dt datetime,
-  prd_end_dt datetime
+  prd_start_dt DATETIME2,
+  prd_end_dt DATETIME2
 );
 
 IF OBJECT_ID('bronze.crm_sales_details', 'U') IS NOT NULL

@@ -75,6 +75,7 @@ To develop a modern data warehouse using SQL Server to consolidate sales data, e
     - Example : `customer_key`, a system-generated surrogate key that uniquely identifies a customer dimension record.
 
 #### Technical Columns (Meta Data Columns)
+ These are extra columns added by the data engineer which do not origin from the source data such as (create_date, update_date, source_system, file_location)
  - All technical columns starts with the prefix dwh_, followed by a descriptive nown indicating the columns purpose.
  - **dwh_`<column_name>`**
     - dwh : Prefix exclusively for system generated metadata. 
@@ -92,7 +93,7 @@ To develop a modern data warehouse using SQL Server to consolidate sales data, e
 
 The data warehouse follows the **Medallion Architecture** pattern, organizing data into **Bronze**, **Silver**, and **Gold** layers:
 
-![Data Warehouse Architecture](docs/data_warehouse_project_layers_architecture_drawio.png)
+![Data Warehouse Architecture](docs/images/data_warehouse_project_layers_architecture_drawio.png)
 
 1. **Bronze Layer (Raw Data)**: Stores raw data ingested directly from the source systems (ERP and CRM CSV files) into SQL Server tables via full-load batch processing (`TRUNCATE` & `INSERT`) without any transformations.
 2. **Silver Layer (Clean & Standardized Data)**: Cleanses, standardizes, normalizes, and enriches data from the Bronze layer using stored procedures to prepare it for analysis.
@@ -102,7 +103,7 @@ The data warehouse follows the **Medallion Architecture** pattern, organizing da
 
 The diagram below outlines the definition, objectives, object types, load methods, transformations, data modeling, and target audience for each layer:
 
-![Data Warehouse Layers Layout](docs/data_warehouse_project_layers_layout_drawio.png)
+![Data Warehouse Layers Layout](docs/images/data_warehouse_project_layers_layout_drawio.png)
 
 ### Tools Use
 1. Database Management Systems
