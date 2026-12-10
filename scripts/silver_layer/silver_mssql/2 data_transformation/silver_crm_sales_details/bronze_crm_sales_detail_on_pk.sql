@@ -113,6 +113,8 @@ FROM (SELECT
 FROM [DataWarehouse].[bronze].[crm_sales_details]) t
 WHERE sls_order_dt > sls_ship_dt Or sls_order_dt > sls_due_dt or sls_ship_dt > sls_due_dt 
 
+
+
 -- Checking Data Consistency between Sales, Quantity and Price
 -- Business Rule => Sales = Price * Quantity
 --  Sales Must not be zero or negative or nulls
