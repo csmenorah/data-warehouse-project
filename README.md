@@ -93,7 +93,7 @@ To develop a modern data warehouse using SQL Server to consolidate sales data, e
 
 The data warehouse follows the **Medallion Architecture** pattern, organizing data into **Bronze**, **Silver**, and **Gold** layers:
 
-![Data Warehouse Architecture](docs/images/data_warehouse_project_layers_architecture_drawio.png)
+![Data Warehouse Pipeline Architecture](docs/images/data_warehouse_project_layers_architecture_drawio.png)
 
 1. **Bronze Layer (Raw Data)**: Stores raw data ingested directly from the source systems (ERP and CRM CSV files) into SQL Server tables via full-load batch processing (`TRUNCATE` & `INSERT`) without any transformations.
 2. **Silver Layer (Clean & Standardized Data)**: Cleanses, standardizes, normalizes, and enriches data from the Bronze layer using stored procedures to prepare it for analysis.
@@ -103,7 +103,7 @@ The data warehouse follows the **Medallion Architecture** pattern, organizing da
 
 The diagram below outlines the definition, objectives, object types, load methods, transformations, data modeling, and target audience for each layer:
 
-![Data Warehouse Layers Layout](docs/images/data_warehouse_project_layers_layout_drawio.png)
+![Data Warehouse Processing Architure](docs/images/data_warehouse_project_layers_layout_drawio.png)
 
 ### Tools Use
 1. Database Management Systems
