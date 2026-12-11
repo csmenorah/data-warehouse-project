@@ -1,160 +1,243 @@
--- SQL Server
--- Create a table-valued parameter type for passing table/file pairs to the loader.
-IF TYPE_ID(N'bronze.load_file_list') IS NULL
+Create OR ALTER PROCEDURE silver.load_silver AS
 BEGIN
-    EXEC(N'CREATE TYPE bronze.load_file_list AS TABLE
-    (
-        tb_name sysname NOT NULL,
-        file_name nvarchar(255) NOT NULL
-    );');
-END;
-GO
-
--- Create or update the stored procedure that loads one or more bronze tables.
-CREATE OR ALTER PROCEDURE bronze.load_bronze
-    @load_list bronze.load_file_list READONLY
-AS
-BEGIN
-    SET NOCOUNT ON;
-
-    -- Declare timing variables for both the complete batch and each table load.
-    DECLARE
-        @start_time datetime2,
-        @end_time datetime2,
-        @batch_start_time datetime2,
-        @batch_end_time datetime2,
-        @tb_name sysname,
-        @file_name nvarchar(255),
-        @qualified_table nvarchar(258),
-        @sql nvarchar(max);
-
-    -- Reject an empty batch before starting any table loads.
-    IF NOT EXISTS (SELECT 1 FROM @load_list)
-    BEGIN
-        RAISERROR('Provide at least one table and file pair.', 16, 1);
-        RETURN;
-    END;
-
-    -- Verify that every requested target exists in the bronze schema.
-    IF EXISTS
-    (
-        SELECT 1
-        FROM @load_list AS l
-        WHERE NOT EXISTS
-        (
-            SELECT 1
-            FROM sys.tables AS t
-            INNER JOIN sys.schemas AS s ON s.schema_id = t.schema_id
-            WHERE s.name = N'bronze'
-              AND t.name = l.tb_name
-        )
-    )
-    BEGIN
-        RAISERROR('A requested table does not exist in the bronze schema.', 16, 1);
-        RETURN;
-    END;
-
-    -- Accept only relative CSV paths beneath /var/opt/datasets.
-    IF EXISTS
-    (
-        SELECT 1
-        FROM @load_list
-        WHERE file_name IS NULL
-           OR file_name = N''
-           OR file_name LIKE N'/%'
-           OR file_name LIKE N'%..%'
-           OR file_name LIKE N'%[^A-Za-z0-9_./-]%'
-           OR LOWER(RIGHT(file_name, 4)) <> N'.csv'
-    )
-    BEGIN
-        RAISERROR('Each file must be a relative CSV path beneath /var/opt/datasets.', 16, 1);
-        RETURN;
-    END;
-
-    -- Iterate over the validated table/file pairs in a local, forward-only cursor.
-    DECLARE load_cursor CURSOR LOCAL FAST_FORWARD FOR
-        SELECT tb_name, file_name
-        FROM @load_list;
-
-    SET @batch_start_time = SYSDATETIME();
-
-    PRINT '================================================';
-    PRINT 'Loading Bronze Layer';
-    PRINT '================================================';
-
-    OPEN load_cursor;
-    FETCH NEXT FROM load_cursor INTO @tb_name, @file_name;
-
+    DECLARE @start_time DATETIME, @end_time DATETIME, @batch_start_time DATETIME, @batch_end_time DATETIME;
+    /*Clean data insert into the silver_layer.crm_cust_info table from bronze.crm_cust_info table after 
+    performing data quality checks and data standardization and consistency (data normalization) 
+    checks on the cst_marital_status and cst_gndr columns.*/
     BEGIN TRY
-        -- Process each pair until the cursor reaches the end of the input.
-        WHILE @@FETCH_STATUS = 0
-        BEGIN
-            SET @qualified_table = N'bronze.' + QUOTENAME(@tb_name);
+        SET @batch_start_time = GETDATE()   
+        PRINT '=================================================='
+        PRINT 'Loading Silver Layer'
+        PRINT '=================================================='
 
-            PRINT '------------------------------------------------';
-            PRINT 'Loading ' + @qualified_table;
-            PRINT 'Source: /var/opt/datasets/' + @file_name;
-            PRINT '------------------------------------------------';
+        PRINT '--------------------------------------------------'
+        PRINT 'Loading CRM Tables'
+        PRINT '--------------------------------------------------'
 
-            -- Construct dynamic SQL because table names cannot be bound as identifiers.
-            SET @sql =
-                N'TRUNCATE TABLE ' + @qualified_table + N';' + CHAR(10) +
-                N'BULK INSERT ' + @qualified_table +
-                N' FROM ''/var/opt/datasets/' +
-                REPLACE(@file_name, N'''', N'''''') +
-                N''' WITH (FIRSTROW = 2, FIELDTERMINATOR = '','', TABLOCK);';
+        -- Loading Tables
+        SET @start_time = GETDATE()
+        PRINT '>> Truncating Table silver.crm_cust_info';
+        Truncate TABLE silver.crm_cust_info;
 
-            -- Measure only the actual truncate and bulk insert operation.
-            SET @start_time = SYSDATETIME();
-            EXEC sys.sp_executesql @sql;
-            SET @end_time = SYSDATETIME();
+        PRINT '>> Inserting Data Into: silver.crm_cust_info';
+        INSERT INTO [silver].[crm_cust_info] (
+            [cst_id]
+            ,[cst_key]
+            ,[cst_firstname]
+            ,[cst_lastname]
+            ,[cst_marital_status]
+            ,[cst_gndr]
+            ,[cst_create_date]
+        )SELECT 
+            [cst_id]
+            ,[cst_key]
+            ,[cst_firstname]
+            ,[cst_lastname]
+            ,[cst_marital_status]
+            ,[cst_gndr]
+            ,[cst_create_date]
+        FROM (SELECT 
+            [cst_id]
+            ,[cst_key]
+            ,TRIM([cst_firstname]) cst_firstname
+            ,TRIM([cst_lastname]) cst_lastname
+            ,CASE 
+                WHEN TRIM(UPPER(cst_marital_status)) = 'M' THEN 'Married'
+                WHEN TRIM(UPPER(cst_marital_status)) = 'S' THEN 'Single'
+                ELSE 'n/a'
+            END AS cst_marital_status
+            ,CASE 
+                    WHEN TRIM(UPPER(cst_gndr)) = 'F' THEN 'Female'
+                    WHEN TRIM(UPPER(cst_gndr)) = 'M' THEN 'Male'
+                    ELSE 'n/a'
+                END AS cst_gndr
+            ,[cst_create_date]
+            ,ROW_NUMBER() OVER (PARTITION BY [cst_id] ORDER BY [cst_create_date] DESC) AS flag_last
+        FROM [DataWarehouse].[bronze].[crm_cust_info]
+        -- WHERE [cst_id] = 29466
+        ) t  WHERE flag_last = 1 AND [cst_id] IS NOT NULL ;
+        SET @end_time = @start_time - GETDATE();
+        SET @batch_end_time = @batch_start_time - GETDATE()
+        PRINT 'Tables Total Load Time is :'+CAST(@batch_end_time AS VARCHAR)+' Seconds'
+        PRINT '--------------------------------------------------------------------------'
 
-            PRINT '>> Load Duration: ' +
-                  CAST(DATEDIFF(MILLISECOND, @start_time, @end_time) AS nvarchar(20)) +
-                  ' milliseconds';
+        PRINT '>> Truncating Table silver.crm_prd_info';
+        TRUNCATE TABLE [silver].[crm_prd_info];
 
-            -- Advance to the next table/file pair.
-            FETCH NEXT FROM load_cursor INTO @tb_name, @file_name;
-        END;
+        PRINT '>> Inserting Data into Table silver.crm_prd_info';
+        INSERT INTO [silver].[crm_prd_info]
+            ([prd_id]
+            ,[prd_key]
+            ,[cat_id]
+            ,[prd_nm]
+            ,[prd_cost]
+            ,[prd_line]
+            ,[prd_start_dt]
+            ,[prd_end_dt])
+        SELECT
+            [prd_id]
+            ,TRIM(SUBSTRING(prd_key, 7, LEN(prd_key))) prd_key -- deriving prd_key from source prd_key
+            ,TRIM(REPLACE(SUBSTRING(prd_key,1,5),'-','_')) cat_id -- deriving cat_id from prd_key
+            ,TRIM([prd_nm]) prd_nm
+            ,COALESCE([prd_cost],0) prs_cost
+            ,CASE TRIM(UPPER(prd_line))
+                WHEN 'M' THEN 'Mountain'
+                WHEN 'R' THEN 'Road'
+                WHEN 'T' THEN 'Touring'
+                WHEN 'S' THEN 'Other Sales'
+                ELSE 'n/a'
+            END AS prd_line
+            ,CAST([prd_start_dt] AS DATE) prd_start_tm
+            ,CAST(
+                CAST(
+                    LEAD(prd_start_dt) OVER (PARTITION BY TRIM(SUBSTRING(prd_key, 7, LEN(prd_key)))  ORDER BY prd_start_dt ASC) as DATETIME
+                ) - 1 AS DATE
+            ) AS prd_end_dt
+        FROM [DataWarehouse].[bronze].[crm_prd_info]
+        ORDER BY prd_id
 
-        SET @batch_end_time = SYSDATETIME();
+        PRINT '>> Truncating Table silver.crm_sales_details';
+        TRUNCATE TABLE [silver].[crm_sales_details];
 
-        PRINT '==========================================';
-        PRINT 'Loading Bronze Layer is completed';
-        PRINT '   - Total Load Duration: ' +
-              CAST(DATEDIFF(MILLISECOND, @batch_start_time, @batch_end_time) AS nvarchar(20)) +
-              ' milliseconds';
-        PRINT '==========================================';
+        PRINT '>> Inserting data into Table silver.crm_sales_details';
+        Insert into [DataWarehouse].[silver].[crm_sales_details]
+        (
+            [sls_ord_num]
+            ,[sls_prd_key]
+            ,[sls_cust_id]
+            ,[sls_order_dt]
+            ,[sls_ship_dt]
+            ,[sls_due_dt]
+            ,[sls_sales]
+            ,[sls_quantity]
+            ,[sls_price]
+        )
+        SELECT
+            [sls_ord_num]
+            ,[sls_prd_key]
+            ,[sls_cust_id]
+            ,CASE
+                WHEN LEN(sls_order_dt) != 8 THEN NULL
+                WHEN ISNUMERIC(sls_order_dt) = 0 THEN NULL
+                WHEN TRY_CAST(CAST(sls_order_dt AS VARCHAR(8)) AS DATE) IS NULL THEN NULL
+                WHEN CAST(CAST(sls_order_dt AS VARCHAR(8)) AS INT) > 
+                    CAST(REPLACE(CAST(Cast(GETDATE() AS DATE) AS VARCHAR),'-','') AS INT) THEN NULL
+                ELSE CAST(CAST(sls_order_dt AS VARCHAR) AS DATE)
+            END AS sls_order_dt
+            ,CASE
+                WHEN LEN(sls_ship_dt) != 8 THEN NULL
+                WHEN ISNUMERIC(sls_ship_dt) = 0 THEN NULL
+                WHEN TRY_CAST(CAST(sls_ship_dt AS VARCHAR(8)) AS DATE) IS NULL THEN NULL
+                WHEN CAST(CAST(sls_ship_dt AS VARCHAR(8)) AS INT) > 
+                    CAST(REPLACE(CAST(Cast(GETDATE() AS DATE) AS VARCHAR),'-','') AS INT) THEN NULL
+                ELSE CAST(CAST(sls_ship_dt AS VARCHAR) AS DATE)
+            END AS sls_ship_dt
+            ,CASE
+                WHEN LEN(sls_due_dt) != 8 THEN NULL
+                WHEN ISNUMERIC(sls_due_dt) = 0 THEN NULL
+                WHEN TRY_CAST(CAST(sls_due_dt AS VARCHAR(8)) AS DATE) IS NULL THEN NULL
+                WHEN CAST(CAST(sls_due_dt AS VARCHAR(8)) AS INT) > 
+                    CAST(REPLACE(CAST(Cast(GETDATE() AS DATE) AS VARCHAR),'-','') AS INT) THEN NULL
+                ELSE CAST(CAST(sls_due_dt AS VARCHAR) AS DATE)
+            END AS sls_due_dt
+            ,CASE 
+                WHEN sls_sales IS NULL OR sls_sales <= 0  OR ABS(sls_sales) != ABS(sls_price) * ABS(sls_quantity)
+                    THEN ABS(sls_price) * ABS(sls_quantity)
+                WHEN ABS(ABS(sls_sales) - (ABS(sls_price) * ABS(sls_quantity))) > 0
+                    THEN sls_sales
+                ELSE ABS(sls_sales)
+            END AS sls_sales
+            ,CASE
+                WHEN sls_quantity IS NULL OR sls_quantity <= 0 
+                    THEN ABS(sls_sales) / NULLIF(ABS(sls_price), 0)
+                WHEN ABS(ABS(sls_quantity) - (ABS(sls_sales) / NULLIF(ABS(sls_price), 0))) > 0 
+                    THEN sls_quantity
+                ELSE ABS(sls_quantity)
+            END AS sls_quantity
+            ,CASE   
+                WHEN sls_price IS NULL OR sls_price <= 0 
+                    THEN ABS(sls_sales) / NULLIF(ABS(sls_quantity), 0)
+                WHEN ABS(ABS(sls_price) - (ABS(sls_sales) / NULLIF(ABS(sls_quantity), 0))) > 0 
+                    THEN sls_price
+                ELSE ABS(sls_price)
+            END AS sls_price
+        FROM [DataWarehouse].[bronze].[crm_sales_details]
+
+        PRINT '>> Truncating Table silver.erp_cust_az12';
+        TRUNCATE Table silver.erp_cust_az12;
+
+        PRINT '>> Inserting data into Table silver.erp_custaz12';
+        INSERT INTO silver.erp_cust_az12
+        (
+            cid
+            ,bdate
+            ,gen
+        )
+
+        SELECT TOP (1000)
+            CASE 
+                WHEN cid LIKE 'NAS%' THEN SUBSTRING(cid, 4, LEN(cid))
+                ELSE cid
+            END as cid
+            ,CASE
+                WHEN bdate > GETDATE() THEN NULL
+                ELSE bdate
+            END AS bdate
+            ,CASE  
+                WHEN SUBSTRING(UPPER(trim(gen)),0, cast(LEN(trim(gen)) as int)) = 'F' THEN 'Female'
+                WHEN SUBSTRING(UPPER(trim(gen)),0, cast(LEN(trim(gen)) as INT)) = 'M' THEN 'Male'
+                WHEN LEN(SUBSTRING(UPPER(trim(gen)),0, cast(LEN(trim(gen)) as INT))) = 0 THEN 'n/a'
+                WHEN gen IS NULL THEN 'n/a'
+                ELSE SUBSTRING(trim(gen),0, cast(LEN(trim(gen)) as INT))
+            END as gen
+        FROM [DataWarehouse].[bronze].[erp_cust_az12];
+
+        PRINT '>> Truncating Table silver.erp_loc_a101';
+        TRUNCATE Table [silver].erp_loc_a101
+
+        PRINT '>> Inserting data into Table silver.erp_loc_a101';
+        INSERT INTO silver.erp_loc_a101 
+            (
+                cid
+                ,cntry
+            )
+        SELECT  
+            REPLACE(cid, '-', '' ) cid
+            ,CASE SUBSTRING(TRIM(cntry),0,LEN(TRIM(cntry)))
+                WHEN 'US'  THEN 'United State'
+                WHEN 'DE' THEN 'Germany'
+                WHEN 'USA' THEN 'United State'
+                WHEN '' THEN 'n/a'
+                WHEN NULL THEN 'n/a'
+                ELSE SUBSTRING(TRIM(cntry),0,LEN(TRIM(cntry)))
+            END cntry -- Normalize and Handle missing or blank country 
+        FROM [DataWarehouse].[bronze].[erp_loc_a101]
+
+        PRINT '>> Truncating Table silver.erp_px_cat_g1v2';
+        TRUNCATE TABLE silver.erp_px_cat_g1v2
+
+        PRINT '>> Inserting data into Table silver.erp_px_cat_g1v2';
+        INSERT INTO silver.erp_px_cat_g1v2
+            (
+                id
+                ,cat
+                ,subcat
+                ,maintenance
+            )
+        SELECT
+            TRIM([id])
+            ,TRIM([cat])
+            ,TRIM([subcat])
+            ,CASE SUBSTRING(Trim([maintenance]), 0, LEN(TRIM(maintenance)))
+                WHEN 'Ye' THEN 'Yes'
+                ELSE SUBSTRING(Trim([maintenance]), 0, LEN(TRIM(maintenance)))
+            END maintenance
+        FROM [DataWarehouse].[bronze].[erp_px_cat_g1v2];
+        SET @end_time = @start_time - GETDATE();
+        SET @batch_end_time = @batch_start_time - GETDATE()
+        PRINT 'Tables Total Load Time is :'+CAST(@batch_end_time AS VARCHAR)+' Seconds'
+        PRINT '--------------------------------------------------------------------------'
     END TRY
     BEGIN CATCH
-        -- Report the current bulk-load failure without continuing to later pairs.
-        PRINT '==========================================';
-        PRINT 'ERROR OCCURRED DURING BRONZE LAYER LOADING';
-        PRINT 'Error Message: ' + ERROR_MESSAGE();
-        PRINT 'Error Number: ' + CAST(ERROR_NUMBER() AS nvarchar(20));
-        PRINT 'Error State: ' + CAST(ERROR_STATE() AS nvarchar(20));
-        PRINT '==========================================';
-
-        -- Close and release the cursor before rethrowing the original error.
-        CLOSE load_cursor;
-        DEALLOCATE load_cursor;
-        THROW;
     END CATCH
-
-    -- Always release cursor resources after the batch succeeds or fails.
-    CLOSE load_cursor;
-    DEALLOCATE load_cursor;
-END;
-GO
-
--- Example call: add pairs to the table-valued parameter, then execute the procedure.
--- DECLARE @files bronze.load_file_list;
--- INSERT INTO @files (tb_name, file_name)
--- VALUES
---     (N'crm_cust_info', N'source_crm/cust_info.csv'),
---     (N'crm_prd_info', N'source_crm/prd_info.csv'),
---     (N'crm_sales_details', N'source_crm/sales_details.csv'),
---     (N'erp_cust_az12', N'source_erp/CUST_AZ12.csv'),
---     (N'erp_loc_a101', N'source_erp/LOC_A101.csv'),
---     (N'erp_px_cat_g1v2', N'source_erp/PX_CAT_G1V2.csv');
--- EXEC bronze.load_bronze @load_list = @files;
+END

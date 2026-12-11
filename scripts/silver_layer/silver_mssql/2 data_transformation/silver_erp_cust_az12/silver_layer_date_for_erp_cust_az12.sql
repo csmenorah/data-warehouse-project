@@ -1,3 +1,5 @@
+Use DataWarehouse
+
 INSERT INTO silver.erp_cust_az12
 (
     cid

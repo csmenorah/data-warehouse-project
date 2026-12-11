@@ -1,5 +1,6 @@
 use DataWarehouse;
 
+Truncate TABLE silver.crm_cust_info
 /*Clean data insert into the silver_layer.crm_cust_info table from bronze.crm_cust_info table after 
 performing data quality checks and data standardization and consistency (data normalization) 
 checks on the cst_marital_status and cst_gndr columns.*/
@@ -12,8 +13,7 @@ INSERT INTO [silver].[crm_cust_info] (
       ,[cst_marital_status]
       ,[cst_gndr]
       ,[cst_create_date]
-)
-SELECT 
+)SELECT 
       [cst_id]
       ,[cst_key]
       ,[cst_firstname]
@@ -41,3 +41,4 @@ FROM (SELECT
   FROM [DataWarehouse].[bronze].[crm_cust_info]
   -- WHERE [cst_id] = 29466
 ) t  WHERE flag_last = 1 AND [cst_id] IS NOT NULL ;
+
