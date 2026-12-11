@@ -10,15 +10,19 @@ BEGIN
         PRINT 'Loading Silver Layer'
         PRINT '=================================================='
 
+        PRINT  CHAR(13) + CHAR(10);
+
         PRINT '--------------------------------------------------'
         PRINT 'Loading CRM Tables'
         PRINT '--------------------------------------------------'
+
+        PRINT  CHAR(13) + CHAR(10);
 
         -- Loading Tables
         SET @start_time = GETDATE()
         PRINT '>> Truncating Table silver.crm_cust_info';
         Truncate TABLE silver.crm_cust_info;
-
+        PRINT  CHAR(13) + CHAR(10);
         PRINT '>> Inserting Data Into: silver.crm_cust_info';
         INSERT INTO [silver].[crm_cust_info] (
             [cst_id]
@@ -56,14 +60,15 @@ BEGIN
         FROM [DataWarehouse].[bronze].[crm_cust_info]
         -- WHERE [cst_id] = 29466
         ) t  WHERE flag_last = 1 AND [cst_id] IS NOT NULL ;
-        SET @end_time = @start_time - GETDATE();
-        SET @batch_end_time = @batch_start_time - GETDATE()
-        PRINT 'Tables Total Load Time is :'+CAST(@batch_end_time AS VARCHAR)+' Seconds'
+        SET @end_time = GETDATE();
+        PRINT 'Table Data Insertion Completed In :'+CAST(DATEDIFF(SECOND,@end_time, @start_time) AS VARCHAR)+' Seconds'
         PRINT '--------------------------------------------------------------------------'
+
+        PRINT  CHAR(13) + CHAR(10);
 
         PRINT '>> Truncating Table silver.crm_prd_info';
         TRUNCATE TABLE [silver].[crm_prd_info];
-
+        PRINT  CHAR(13) + CHAR(10);
         PRINT '>> Inserting Data into Table silver.crm_prd_info';
         INSERT INTO [silver].[crm_prd_info]
             ([prd_id]
@@ -94,11 +99,14 @@ BEGIN
                 ) - 1 AS DATE
             ) AS prd_end_dt
         FROM [DataWarehouse].[bronze].[crm_prd_info]
-        ORDER BY prd_id
+        SET @end_time = GETDATE();
+        PRINT 'Table Data Insertion Completed In :'+CAST(DATEDIFF(SECOND,@end_time, @start_time) AS VARCHAR)+' Seconds'
+        PRINT '--------------------------------------------------------------------------'
+        PRINT  CHAR(13) + CHAR(10);
 
         PRINT '>> Truncating Table silver.crm_sales_details';
         TRUNCATE TABLE [silver].[crm_sales_details];
-
+        PRINT  CHAR(13) + CHAR(10);
         PRINT '>> Inserting data into Table silver.crm_sales_details';
         Insert into [DataWarehouse].[silver].[crm_sales_details]
         (
@@ -162,10 +170,14 @@ BEGIN
                 ELSE ABS(sls_price)
             END AS sls_price
         FROM [DataWarehouse].[bronze].[crm_sales_details]
+        SET @end_time = GETDATE();
+        PRINT 'Table Data Insertion Completed In :'+CAST(DATEDIFF(SECOND,@end_time, @start_time) AS VARCHAR)+' Seconds'
+        PRINT '--------------------------------------------------------------------------'
+        PRINT  CHAR(13) + CHAR(10);
 
         PRINT '>> Truncating Table silver.erp_cust_az12';
         TRUNCATE Table silver.erp_cust_az12;
-
+        PRINT  CHAR(13) + CHAR(10);
         PRINT '>> Inserting data into Table silver.erp_custaz12';
         INSERT INTO silver.erp_cust_az12
         (
@@ -191,10 +203,14 @@ BEGIN
                 ELSE SUBSTRING(trim(gen),0, cast(LEN(trim(gen)) as INT))
             END as gen
         FROM [DataWarehouse].[bronze].[erp_cust_az12];
+        SET @end_time = GETDATE();
+        PRINT 'Table Data Insertion Completed In :'+CAST(DATEDIFF(SECOND,@end_time, @start_time) AS VARCHAR)+' Seconds'
+        PRINT '--------------------------------------------------------------------------'
+        PRINT  CHAR(13) + CHAR(10);
 
         PRINT '>> Truncating Table silver.erp_loc_a101';
-        TRUNCATE Table [silver].erp_loc_a101
-
+        TRUNCATE Table [silver].erp_loc_a101;
+        PRINT  CHAR(13) + CHAR(10);
         PRINT '>> Inserting data into Table silver.erp_loc_a101';
         INSERT INTO silver.erp_loc_a101 
             (
@@ -211,11 +227,15 @@ BEGIN
                 WHEN NULL THEN 'n/a'
                 ELSE SUBSTRING(TRIM(cntry),0,LEN(TRIM(cntry)))
             END cntry -- Normalize and Handle missing or blank country 
-        FROM [DataWarehouse].[bronze].[erp_loc_a101]
+        FROM [DataWarehouse].[bronze].[erp_loc_a101];
+        SET @end_time = GETDATE();
+        PRINT 'Table Data Insertion Completed In :'+CAST(DATEDIFF(SECOND,@end_time, @start_time) AS VARCHAR)+' Seconds'
+        PRINT '--------------------------------------------------------------------------';
+        PRINT  CHAR(13) + CHAR(10);
 
         PRINT '>> Truncating Table silver.erp_px_cat_g1v2';
-        TRUNCATE TABLE silver.erp_px_cat_g1v2
-
+        TRUNCATE TABLE silver.erp_px_cat_g1v2;
+        PRINT  CHAR(13) + CHAR(10);
         PRINT '>> Inserting data into Table silver.erp_px_cat_g1v2';
         INSERT INTO silver.erp_px_cat_g1v2
             (
@@ -233,11 +253,21 @@ BEGIN
                 ELSE SUBSTRING(Trim([maintenance]), 0, LEN(TRIM(maintenance)))
             END maintenance
         FROM [DataWarehouse].[bronze].[erp_px_cat_g1v2];
-        SET @end_time = @start_time - GETDATE();
-        SET @batch_end_time = @batch_start_time - GETDATE()
-        PRINT 'Tables Total Load Time is :'+CAST(@batch_end_time AS VARCHAR)+' Seconds'
+        SET @end_time = GETDATE();
+        PRINT 'Table Data Insertion Completed In :'+CAST(DATEDIFF(SECOND,@end_time, @start_time) AS VARCHAR)+' Seconds'
         PRINT '--------------------------------------------------------------------------'
+        Print   CHAR(13) + CHAR(10);
+
+        SET @batch_end_time = GETDATE() 
+        PRINT 'Tables Total Load Time is :'+CAST(DATEDIFF(SECOND,@batch_end_time, @batch_start_time) AS VARCHAR)+' Seconds'
+        PRINT '--------------------------------------------------------------------------';
     END TRY
     BEGIN CATCH
+        PRINT '=========================================='
+        PRINT 'ERROR OCCURRED DURING SILVER LAYER LOADING'
+        PRINT 'Error Message: ' + ERROR_MESSAGE();
+        PRINT 'Error Number: ' + CAST(ERROR_NUMBER() AS nvarchar(20));
+        PRINT 'Error State: ' + CAST(ERROR_STATE() AS nvarchar(20));
     END CATCH
 END
+GO
