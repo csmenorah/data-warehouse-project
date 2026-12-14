@@ -93,7 +93,7 @@ To develop a modern data warehouse using SQL Server to consolidate sales data, e
 
 The data warehouse follows the **Medallion Architecture** pattern, organizing data into **Bronze**, **Silver**, and **Gold** layers:
 
-![Data Warehouse Pipeline Architecture](docs/images/data_warehouse_project_layers_architecture_drawio.png)
+![Data Warehouse Pipeline Layer Architecture](docs/images/data_warehouse_project_layers_architecture.png)
 
 1. **Bronze Layer (Raw Data)**: Stores raw data ingested directly from the source systems (ERP and CRM CSV files) into SQL Server tables via full-load batch processing (`TRUNCATE` & `INSERT`) without any transformations.
 2. **Silver Layer (Clean & Standardized Data)**: Cleanses, standardizes, normalizes, and enriches data from the Bronze layer using stored procedures to prepare it for analysis.
@@ -103,17 +103,19 @@ The data warehouse follows the **Medallion Architecture** pattern, organizing da
 
 The diagram below outlines the definition, objectives, object types, load methods, transformations, data modeling, and target audience for each layer:
 
-![Data Warehouse Processing Architure](docs/images/data_warehouse_project_layers_layout_drawio.png)
+![Data Warehouse Processing Architure](docs/images/data_warehouse_project_process_architecture.png)
 
 ### Tools Use
 1. Database Management Systems
     - SQLSERVER Docker Image "mcr.microsoft.com/mssql/server"
     - PostgreSQL  Docker Image "postgres:latest"
     - MySQL Docker Image "mysql:latest"
-2. Notion for Project Management
+2. VS Code / MS SQLSERVER/ PGAmin/ MySQL Workbench for SQL Script Writing and Database Management.
+3. Notion for Project Management
     - https://app.notion.com/p/Data-Warehouse-Project_1-4308bb1f95ac8066b752d4e6f7f9fb6e?source=copy_link
-3. Draw.io for Project Architure Design
+4. Draw.io for Project Architure Design
     - https://viewer.diagrams.net/?lightbox=1&viewer-ui=modern&highlight=0000ff&nav=1&dark=auto#G1Co7yDtb7-rpVvX2ywBAemdYvWGdicKGU
-4. GitHub for Code Repository
-5. VS Code / MS SQLSERVER/ PGAmin/ MySQL Workbench for SQL Script Writing and Database Management.
+5. MySQL Workbench Enhance Entity Relationship Diagram (EERD) diagraming tool for data modeling
+6. GitHub for Code Repository
+
 
