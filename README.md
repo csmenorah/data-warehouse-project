@@ -106,14 +106,12 @@ The diagram below outlines the definition, objectives, object types, load method
 ![Data Warehouse Processing Architure](documentations/data_architectures/data_warehouse_project_process_architecture.png)
 
 ### Tools Use
-1. Database Management Systems
+1. Database Management System:
     - SQLSERVER Docker Image "mcr.microsoft.com/mssql/server"
-    - PostgreSQL  Docker Image "postgres:latest"
-    - MySQL Docker Image "mysql:latest"
-2. VS Code / MS SQLSERVER/ PGAmin/ MySQL Workbench for SQL Script Writing and Database Management.
-3. Notion for Project Management
+2. VS Code / MSSQLSERVER for SQL Script Writing and Database Management.
+3. Notion for Project Management: 
     - https://app.notion.com/p/Data-Warehouse-Project_1-4308bb1f95ac8066b752d4e6f7f9fb6e?source=copy_link
-4. Draw.io for Project Architure Design
+4. Draw.io for Project Architure Design:
     - https://viewer.diagrams.net/?lightbox=1&viewer-ui=modern&highlight=0000ff&nav=1&dark=auto#G1Co7yDtb7-rpVvX2ywBAemdYvWGdicKGU
 5. MySQL Workbench Enhance Entity Relationship Diagram (EERD) diagraming tool for data modeling
 6. GitHub for Code Repository
